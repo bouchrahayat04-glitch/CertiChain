@@ -1,0 +1,36 @@
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Fabric generated identities and crypto material
+network/fabric-samples/test-network/organizations/
+network/fabric-samples/test-network/channel-artifacts/
+network/fabric-samples/test-network/system-genesis-block/
+network/fabric-samples/test-network/*.block
+network/fabric-samples/test-network/*.tar.gz
+
+# Fabric samples (download separately)
+network/fabric-samples/
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+
+# Build outputs
+frontend/dist/
+backend/dist/
+coverage/
+
+# Operating system and IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
