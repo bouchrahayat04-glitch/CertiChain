@@ -4,7 +4,9 @@
   "description": "Academic certificate management smart contract",
   "main": "index.js",
   "scripts": {
-    "start": "fabric-chaincode-node start"
+    "start": "fabric-chaincode-node start",
+    "test": "node --test test/*.test.js",
+    "check": "node --check index.js && node --check lib/certichain-contract.js"
   },
   "engines": {
     "node": ">=18"
