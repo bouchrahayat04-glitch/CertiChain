@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Always place downloaded samples and binaries under network/.
+cd "$(dirname "$0")"
 #
 # Copyright IBM Corp. All Rights Reserved.
 #

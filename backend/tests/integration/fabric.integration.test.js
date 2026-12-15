@@ -1,0 +1,21 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const enabled = process.env.RUN_FABRIC_INTEGRATION === '1';
+test('live Fabric certificate lifecycle (requires running test-network and deployed certichain)', { skip: !enabled }, async t => {
+  const { getConfig } = require('../../src/config/env');
+  const { createApp } = require('../../src/app');
+  const config = getConfig(); const app = createApp(config); const server = http.createServer(app);
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}/api`;
+  const call = async (path, options={}) => { const r=await fetch(base+path,{...options,headers:{'content-type':'application/json',...(options.headers||{})}}); return {status:r.status,body:await r.json()}; };
+  t.after(async()=>{await new Promise(resolve=>server.close(resolve));await app.locals.fabricService.close();});
+  const org1=await call('/auth/login',{method:'POST',body:JSON.stringify({username:config.demoUsers[0].username,password:config.demoUsers[0].password})});
+  assert.equal(org1.status,200); const token=org1.body.data.token; const id=`LIVE-${Date.now()}`;
+  const issued=await call('/certificates',{method:'POST',headers:{authorization:`Bearer ${token}`},body:JSON.stringify({id,studentId:`STU-${id}`,studentName:'Integration Student',degree:'Engineering Degree',field:'Cybersecurity',university:'ENSA El Jadida',year:String(new Date().getUTCFullYear()),issueDate:new Date().toISOString().slice(0,10),notes:'Live integration test'})});
+  assert.equal(issued.status,200); assert.ok(issued.body.data.txId);
+  const valid=await call(`/certificates/${id}/verify`,{headers:{authorization:`Bearer ${token}`}}); assert.equal(valid.body.data.status,'Valid');
+  const revoked=await call(`/certificates/${id}/revoke`,{method:'PATCH',headers:{authorization:`Bearer ${token}`}}); assert.equal(revoked.status,200);
+  const after=await call(`/certificates/${id}/verify`,{headers:{authorization:`Bearer ${token}`}}); assert.equal(after.body.data.status,'Revoked');
+});
